@@ -1,0 +1,11 @@
+data/
+_site/
+__pycache__/
+*.pyc
+.env
+*.pdf
+*.docx
+# alte Match-Logik, nicht mehr benutzt
+stellenkompass/cv.py
+stellenkompass/keywords.py
+web/match.js

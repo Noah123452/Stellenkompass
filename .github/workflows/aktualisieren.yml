@@ -1,0 +1,39 @@
+name: Stellen aktualisieren
+on:
+  schedule:
+    - cron: "17 4,10,15 * * *" # UTC: morgens, mittags, nachmittags
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  seite:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/configure-pages@v6
+        id: pages
+      - uses: actions/cache@v6
+        with:
+          path: data
+          key: details-${{ github.run_id }}
+          restore-keys: details-
+      - run: python build.py
+        env:
+          SEITE: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: deploy

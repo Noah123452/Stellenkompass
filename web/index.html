@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2F2F3">
+<meta name="apple-mobile-web-app-title" content="Stellenkompass">
+<title>Stellenkompass</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#222" stroke-width="2.5"/><path d="M14 6 L17 14 L14 22 L11 14 Z" fill="#222"/></svg>
+    <h1>Stellenkompass</h1>
+    <button class="pill" id="filterBtn" type="button">Filter<span id="filterN"></span></button>
+  </div>
+  <nav class="tabs" aria-label="Ansicht">
+    <button type="button" data-view="entdecken">Entdecken</button>
+    <button type="button" data-view="wunsch">Konzerne</button>
+    <button type="button" data-view="gemerkt">Gemerkt<span id="savedN"></span></button>
+  </nav>
+</header>
+<div class="strip" id="firmen" role="group" aria-label="Konzern wählen"></div>
+<main>
+  <p class="info" id="info" role="status">Stellen werden geladen …</p>
+  <div id="karriere"></div>
+  <button type="button" class="btn" id="beworben" hidden></button>
+  <div id="feed"></div>
+  <div id="ende"></div>
+</main>
+
+<dialog id="filter" aria-labelledby="fT">
+  <div class="sheet">
+    <h2 id="fT">Filter</h2>
+    <label>Suchbegriff<input id="q" type="search" placeholder="Titel oder Firma" autocomplete="off"></label>
+    <label>Sortieren<select id="sort"><option value="match">Beste Wertung zuerst</option><option value="new">Neueste zuerst</option></select></label>
+    <label id="matchF"><span class="split">Mindestpunkte<output id="matchV">alle</output></span><input id="match" type="range" min="0" max="90" step="5"></label>
+    <fieldset><legend>Arbeitsmodell</legend><div class="chips" id="models"><button type="button" data-v="Hybrid">Hybrid</button><button type="button" data-v="Remote">Remote</button></div></fieldset>
+    <button type="button" class="link" id="wieder">Ausgeblendete Stellen wieder zeigen</button>
+    <div class="row"><button type="button" class="btn" id="reset">Zurücksetzen</button><button type="button" class="btn dark" data-close>Anzeigen</button></div>
+  </div>
+</dialog>
+
+<dialog id="anzeige" aria-labelledby="aT">
+  <div class="sheet">
+    <div><h2 id="aT"></h2><p id="aF"></p></div>
+    <div id="aText" class="lang"></div>
+    <div class="row"><button type="button" class="btn" data-close>Schließen</button><a class="btn dark" id="aLink" target="_blank" rel="noopener">Zur Anzeige</a></div>
+  </div>
+</dialog>
+<div id="toast" role="status"><span></span><button type="button" hidden>Rückgängig</button></div>
+<script src="app.js"></script>
+</body>
+</html>

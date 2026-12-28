@@ -1,0 +1,382 @@
+{
+  "ort": "Berlin",
+  "umkreis": 30,
+  "entdecken": {
+    "suchbegriffe": [
+      "Prozessingenieur",
+      "Produktionsingenieur",
+      "Fertigungsingenieur",
+      "Industrial Engineer",
+      "Arbeitsvorbereitung Ingenieur",
+      "Fabrikplanung",
+      "Layoutplanung",
+      "Logistikplaner",
+      "Lean Manager Junior",
+      "Supply Chain Analyst",
+      "Materialplanung",
+      "Produktionsplanung",
+      "Datenanalyst",
+      "Datenanalyst Produktion",
+      "Power BI",
+      "Power BI Produktion",
+      "BI Analyst",
+      "Reporting Analyst",
+      "Supply Chain Datenanalyse",
+      "Trainee Produktion",
+      "Trainee Supply Chain",
+      "Digitalisierung Produktion",
+      "Qualitätsingenieur Junior",
+      "Process Engineer",
+      "Manufacturing Engineer",
+      "Production Engineer",
+      "Factory Planning Engineer",
+      "Continuous Improvement Engineer",
+      "PLM Project Coordinator",
+      "Operations Analyst",
+      "Data Analyst",
+      "Data Analyst Manufacturing",
+      "Power BI Analyst",
+      "Business Intelligence Analyst",
+      "Graduate Program Operations"
+    ],
+    "tage": 30
+  },
+  "konzerne": [
+    {
+      "id": "asml",
+      "name": "ASML",
+      "query": "ASML",
+      "include": [
+        "asml"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.asml.com/en/careers/find-your-job"
+    },
+    {
+      "id": "siemens",
+      "name": "Siemens",
+      "query": "Siemens",
+      "include": [
+        "siemens ag",
+        "siemens mobility",
+        "siemens healthineers"
+      ],
+      "exclude": [],
+      "careerUrl": "https://jobs.siemens.com/de_DE/externaljobs/SearchJobs"
+    },
+    {
+      "id": "deutsche-bahn",
+      "name": "Deutsche Bahn",
+      "query": "Deutsche Bahn",
+      "include": [
+        "deutsche bahn",
+        "db fernverkehr",
+        "db regio",
+        "db infrago",
+        "db systel",
+        "db cargo"
+      ],
+      "exclude": [],
+      "careerUrl": "https://db.jobs/de-de"
+    },
+    {
+      "id": "zalando",
+      "name": "Zalando",
+      "query": "Zalando",
+      "include": [
+        "zalando"
+      ],
+      "exclude": [],
+      "careerUrl": "https://jobs.zalando.com/de/"
+    },
+    {
+      "id": "procter-gamble",
+      "name": "Procter & Gamble",
+      "query": "Procter & Gamble",
+      "include": [
+        "procter & gamble",
+        "p&g manufact"
+      ],
+      "exclude": [
+        "randstad",
+        "adecco",
+        "c/o"
+      ],
+      "careerUrl": "https://www.pgcareers.com/de/de"
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla",
+      "query": "Tesla",
+      "include": [
+        "tesla germany",
+        "tesla manufacturing",
+        "tesla gigafactory"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.tesla.com/de_DE/careers/search/"
+    },
+    {
+      "id": "stromnetz-berlin",
+      "name": "Stromnetz Berlin",
+      "query": "Stromnetz Berlin",
+      "include": [
+        "stromnetz berlin"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.stromnetz.berlin/karriere/"
+    },
+    {
+      "id": "50hertz",
+      "name": "50Hertz",
+      "query": "50Hertz",
+      "include": [
+        "50hertz"
+      ],
+      "exclude": [],
+      "careerUrl": "https://karriere.50hertz.com/"
+    },
+    {
+      "id": "bvg",
+      "name": "BVG",
+      "query": "BVG",
+      "include": [
+        "berliner verkehrsbetriebe"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.bvg.de/de/karriere"
+    },
+    {
+      "id": "bosch",
+      "name": "Bosch",
+      "query": "Bosch",
+      "include": [
+        "bosch"
+      ],
+      "exclude": [
+        "car service",
+        "bosch service"
+      ],
+      "careerUrl": "https://jobs.bosch.com/de/"
+    },
+    {
+      "id": "rolls-royce",
+      "name": "Rolls-Royce",
+      "query": "Rolls-Royce",
+      "include": [
+        "rolls-royce"
+      ],
+      "exclude": [],
+      "careerUrl": "https://careers.rolls-royce.com/germany"
+    },
+    {
+      "id": "mtu",
+      "name": "MTU",
+      "query": "MTU",
+      "include": [
+        "mtu maintenance",
+        "mtu aero"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.mtu.de/de/karriere/",
+      "umkreis": 40
+    },
+    {
+      "id": "abb",
+      "name": "ABB",
+      "query": "ABB",
+      "include": [
+        "abb ag",
+        "abb deutschland",
+        "abb automation",
+        "abb stotz",
+        "abb gmbh"
+      ],
+      "exclude": [],
+      "careerUrl": "https://careers.abb/global/en"
+    },
+    {
+      "id": "assa-abloy",
+      "name": "ASSA ABLOY",
+      "query": "ASSA ABLOY",
+      "include": [
+        "assa abloy"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.assaabloy.com/career/en"
+    },
+    {
+      "id": "bmw",
+      "name": "BMW",
+      "query": "BMW",
+      "include": [
+        "bmw ag",
+        "bmw group",
+        "bayerische motoren"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.bmwgroup.jobs/de/de.html"
+    },
+    {
+      "id": "mercedes-benz",
+      "name": "Mercedes-Benz",
+      "query": "Mercedes-Benz",
+      "include": [
+        "mercedes-benz group",
+        "mercedes-benz ag"
+      ],
+      "exclude": [],
+      "careerUrl": "https://jobs.mercedes-benz.com/"
+    },
+    {
+      "id": "bayer",
+      "name": "Bayer",
+      "query": "Bayer",
+      "include": [
+        "bayer ag",
+        "bayer vital"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.bayer.com/de/de/karriere"
+    },
+    {
+      "id": "berlin-chemie",
+      "name": "Berlin-Chemie",
+      "query": "Berlin-Chemie",
+      "include": [
+        "berlin-chemie"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.berlin-chemie.de/"
+    },
+    {
+      "id": "takeda",
+      "name": "Takeda",
+      "query": "Takeda",
+      "include": [
+        "takeda"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.takeda.com/de-de/karriere/",
+      "umkreis": 40
+    },
+    {
+      "id": "sanofi",
+      "name": "Sanofi",
+      "query": "Sanofi",
+      "include": [
+        "sanofi"
+      ],
+      "exclude": [],
+      "careerUrl": "https://jobs.sanofi.com/de/germany"
+    },
+    {
+      "id": "pfizer",
+      "name": "Pfizer",
+      "query": "Pfizer",
+      "include": [
+        "pfizer"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.pfizer.de/karriere"
+    },
+    {
+      "id": "biontech",
+      "name": "BioNTech",
+      "query": "BioNTech",
+      "include": [
+        "biontech"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.biontech.com/int/en/home/careers.html"
+    },
+    {
+      "id": "aristo-pharma",
+      "name": "Aristo Pharma",
+      "query": "Aristo Pharma",
+      "include": [
+        "aristo pharma"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.aristo-pharma.de/de/karriere"
+    },
+    {
+      "id": "bausch-lomb",
+      "name": "Bausch + Lomb",
+      "query": "Bausch + Lomb",
+      "include": [
+        "bausch + lomb",
+        "bausch & lomb",
+        "bausch+lomb",
+        "dr. gerhard mann",
+        "dr. mann pharma"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.bausch-lomb.de/"
+    },
+    {
+      "id": "biotronik",
+      "name": "Biotronik",
+      "query": "Biotronik",
+      "include": [
+        "biotronik"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.biotronik.com/de-de/karriere"
+    },
+    {
+      "id": "eckert-ziegler",
+      "name": "Eckert & Ziegler",
+      "query": "Eckert & Ziegler",
+      "include": [
+        "eckert & ziegler"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.ezag.com/"
+    },
+    {
+      "id": "ottobock",
+      "name": "Ottobock",
+      "query": "Ottobock",
+      "include": [
+        "ottobock"
+      ],
+      "exclude": [],
+      "careerUrl": "https://corporate.ottobock.com/de/karriere/arbeiten-bei-ottobock"
+    },
+    {
+      "id": "b-braun",
+      "name": "B. Braun",
+      "query": "B. Braun",
+      "include": [
+        "b. braun",
+        "b.braun"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.bbraun.de/de/karriere.html"
+    },
+    {
+      "id": "zeiss",
+      "name": "Zeiss",
+      "query": "Carl Zeiss",
+      "include": [
+        "carl zeiss"
+      ],
+      "exclude": [],
+      "careerUrl": "https://www.zeiss.com/career/de/standorte/deutschland.html"
+    },
+    {
+      "id": "thermo-fisher",
+      "name": "Thermo Fisher",
+      "query": "Thermo Fisher",
+      "include": [
+        "thermo fisher",
+        "thermo electron",
+        "b.r.a.h.m.s"
+      ],
+      "exclude": [],
+      "careerUrl": "https://jobs.thermofisher.com/global/en",
+      "umkreis": 40
+    }
+  ]
+}
