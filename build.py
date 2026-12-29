@@ -72,6 +72,12 @@ def bewertung(j: dict, regeln: dict) -> dict | None:
             "miss": r["luecken"][:3], "warn": r["hinweise"]}
 
 
+def karte(j: dict) -> str:
+    """Suchtext für Google Maps: genaue Adresse, sonst Firma und Ort."""
+    ort = " ".join(x for x in (j.get("plz"), j["city"]) if x)
+    return ", ".join(x for x in (j.get("strasse") or j["company"], ort) if x)
+
+
 def ausgabe(j: dict, view: str, companies: list[dict], regeln: dict) -> dict:
     comp = company_for(j["company"], companies)
     return {
@@ -79,7 +85,7 @@ def ausgabe(j: dict, view: str, companies: list[dict], regeln: dict) -> dict:
         "companyId": comp["id"] if comp else None,
         "place": " · ".join(p for p in [j["city"], j.get("district") or ""] if p),
         "geo": [round(j["lat"], 3), round(j["lon"], 3)] if j.get("lat") and j.get("lon") else None,
-        "remote": bool(j.get("remote")), "salary": _salary_text(j), "posted": j.get("posted"), "model": _model({**j, "text": text_von(j)}),
+        "karte": karte(j), "remote": bool(j.get("remote")), "salary": _salary_text(j), "posted": j.get("posted"), "model": _model({**j, "text": text_von(j)}),
         "source": NAMES[j["source"]], "url": j["url"], "applyUrl": j.get("applyUrl") or "",
         "careerUrl": comp["careerUrl"] if comp else "", "text": auszug(text_von(j)),
         "r": bewertung(j, regeln),

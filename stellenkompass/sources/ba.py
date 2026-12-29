@@ -139,6 +139,8 @@ def enrich(jobs: list[dict], limit: int = 150, workers: int = 6) -> None:
         except SourceError:
             return
         j["beschreibung"] = info["description"]
+        j["strasse"] = info["address"]["strasse"]
+        j["plz"] = j.get("plz") or info["address"]["plz"]
         if info["externalUrl"]:
             j["applyUrl"] = info["externalUrl"]
 

@@ -32,6 +32,7 @@ function age(iso) {
   return d <= 0 ? "heute" : d === 1 ? "gestern" : d < 30 ? `vor ${d} Tagen` : datum(iso);
 }
 
+const karte = (j) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(j.karte || [j.company, (j.place || "").split(" · ")[0]].filter(Boolean).join(", "));
 function card(j) {
   const r = j.r, saved = !!S.saved[j.id], app = S.applied[j.id];
   const tags = [
@@ -48,7 +49,8 @@ function card(j) {
     <h2>${esc(j.title)}</h2>
     ${tags ? `<div class="tags">${tags}</div>` : ""}
     ${j.text ? `<p class="text">${esc(j.text)}</p>` : ""}
-    <button type="button" class="link" data-a="lesen">Ganze Beschreibung lesen</button>
+    <div class="links"><button type="button" class="link" data-a="lesen">Ganze Beschreibung lesen</button>
+    <a class="link" href="${esc(karte(j))}" target="_blank" rel="noopener">Google Maps</a></div>
     ${r ? `<details><summary>Wertung: ${esc(r.status)}</summary><dl>${TEILE.map(([k, n]) => `<div><dt>${n}</dt><dd>${String(Math.round(r.teile[k])).replace("-", "−")}</dd></div>`).join("")}</dl>${punkte}</details>` : ""}
     <div class="row">${go ? `<a class="btn dark" href="${esc(go)}" target="_blank" rel="noopener">${safe(j.applyUrl) ? "Zur Bewerbung" : "Zur Anzeige"}</a>` : ""}${zwei}</div>
     <div class="akt">${app ? "" : `<button type="button" data-a="saved" aria-pressed="${saved}">${saved ? "Gemerkt" : "Merken"}</button>`}<button type="button" data-a="applied" aria-pressed="${!!app}">Beworben</button>${app ? "" : `<button type="button" data-a="hide">Passt nicht</button>`}</div>
