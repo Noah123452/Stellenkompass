@@ -7,12 +7,15 @@ const store = {
   set(k, v) { try { localStorage.setItem("skm." + k, JSON.stringify(v)); } catch { /* privater Modus */ } },
 };
 const PAGE = 15;
-const F0 = { q: "", sort: "match", match: 50, tage: 0, models: [] };
+const F0 = { q: "", sort: "match", match: 50, tage: 0 };
 const S = {
   data: null, view: store.get("view", "entdecken"), firma: null, f: { ...F0, ...store.get("filter", {}) },
   saved: store.get("saved", {}), applied: store.get("applied", {}), hidden: new Set(store.get("hidden", [])), feedback: store.get("feedback", {}),
   mitBeworben: store.get("mitBeworben", false), known: null, list: [], shown: 0,
 };
+// Wieder gezeigte Stellen gehören nicht mehr zu "Passt nicht"
+for (const id of Object.keys(S.feedback)) if (!S.hidden.has(id)) delete S.feedback[id];
+store.set("feedback", S.feedback);
 const COLORS = ["#1F6FEB", "#0E8A5F", "#C2185B", "#5B3CC4", "#B4580B", "#0F7C8C"];
 const TEILE = [["titel", "Jobtitel"], ["faehigkeiten", "Fähigkeiten"], ["erfahrungslevel", "Erfahrungslevel"], ["ort", "Ort"], ["branche", "Branche"], ["luecken", "Lücken"], ["rahmen", "Rahmenbedingungen"]];
 const datum = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("de-DE");
@@ -67,7 +70,7 @@ function render(top = true) {
   // Die Jobbörse nennt nur den Tag, "24 Stunden" heißt deshalb: heute oder gestern
   const frisch = (j) => S.view === "gemerkt" || !f.tage || (!!j.posted && Math.round((new Date().setHours(0, 0, 0, 0) - new Date(j.posted + "T00:00:00")) / 864e5) <= f.tage);
   const passt = all.filter((j) => words.every((w) => `${j.title} ${j.company}`.toLowerCase().includes(w)) && frisch(j)
-    && (!f.models.length || f.models.includes(j.model)) && (S.view === "gemerkt" || !f.match || !j.r || j.r.score >= f.match));
+    && (S.view === "gemerkt" || !f.match || !j.r || j.r.score >= f.match));
   const strip = $("#firmen"); strip.hidden = S.view !== "wunsch";
   const zahl = (c) => passt.filter((j) => j.companyId === c.id).length;
   const firmen = S.data.konzerne.map((c) => ({ ...c, n: zahl(c) })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
@@ -80,7 +83,9 @@ function render(top = true) {
   if (S.view === "gemerkt") S.list.sort((a, b) => !!S.applied[a.id] - !!S.applied[b.id]); // Beworbene ans Ende
   const nB = Object.keys(S.saved).length - offen(), bw = $("#beworben");
   bw.hidden = S.view !== "gemerkt" || !nB; bw.setAttribute("aria-pressed", S.mitBeworben); bw.textContent = `Beworbene ${S.mitBeworben ? "ausblenden" : "einblenden"} (${nB})`;
-  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.tage ? 1 : 0) + (f.models.length ? 1 : 0);
+  const nF = Object.keys(S.feedback).length, pn = $("#passtNicht");
+  pn.hidden = S.view !== "gemerkt" || !nF; pn.textContent = `Passt nicht: deine Gründe (${nF})`;
+  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.tage ? 1 : 0);
   $("#filterN").textContent = n || "";
   const stand = new Date(S.data.stand).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
   $("#info").textContent = `${S.list.length} ${S.list.length === 1 ? "Stelle" : "Stellen"} · Stand ${stand} Uhr`;
@@ -216,11 +221,29 @@ function rueckmeldungen() {
     x.treffer.length && `   Treffer: ${x.treffer.join(", ")}`, x.fehlt.length && `   Fehlt: ${x.fehlt.join(", ")}`, x.hinweise.length && `   Hinweise: ${x.hinweise.join(", ")}`,
   ].filter(Boolean).join("\n")).join("\n\n");
 }
+function gruendeZeigen() {
+  $("#kListe").innerHTML = Object.entries(S.feedback).reverse().map(([id, x]) => `<li><div><strong>${esc(x.titel)}</strong><span>${esc(x.firma)}</span><span>${esc(x.grund)}</span></div><button type="button" class="btn" data-id="${esc(id)}" aria-label="${esc(x.titel)} zurückholen">Zurückholen</button></li>`).join("");
+}
+$("#passtNicht").onclick = () => {
+  gruendeZeigen(); $("#kText").hidden = true;
+  $("#kInfo").textContent = "Kopiere die Liste und füge sie im Chat mit Claude ein, um die Wertung zu verbessern. Sie liegt nur auf diesem Gerät.";
+  open("#gruendeListe");
+};
+$("#kListe").onclick = (e) => {
+  const id = e.target.closest("button")?.dataset.id;
+  if (!id) return;
+  const titel = S.feedback[id]?.titel;
+  delete S.feedback[id]; S.hidden.delete(id);
+  store.set("feedback", S.feedback); store.set("hidden", [...S.hidden]);
+  render(false); gruendeZeigen(); $("#kText").hidden = true;
+  $("#kInfo").textContent = `Zurückgeholt: ${titel}`;
+  if (!Object.keys(S.feedback).length) { $("#gruendeListe").close(); toast("Zurückgeholt. Die Liste ist leer", null); }
+};
 $("#kopieren").onclick = async () => {
   const text = rueckmeldungen(), feld = $("#kText");
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch { ok = false; }
-  $("#kInfo").textContent = ok ? "Kopiert. Füge den Text jetzt im Chat mit Claude ein." : "Automatisch kopieren ging nicht. Markiere den Text unten und kopiere ihn.";
+  $("#kInfo").textContent = ok ? "Kopiert. Füge den Text jetzt im Chat mit Claude ein." : "Automatisch kopieren ging nicht. Der Text ist unten markiert, kopiere ihn von Hand.";
   feld.value = text; feld.hidden = ok; if (!ok) feld.select();
 };
 
@@ -230,22 +253,21 @@ $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target ==
 function syncF() {
   $("#q").value = S.f.q; $("#sort").value = S.f.sort; $("#tage").value = S.f.tage; $("#match").value = S.f.match; $("#matchV").textContent = S.f.match ? `ab ${S.f.match}` : "alle";
   $("#wieder").hidden = !S.hidden.size;
-  const nF = Object.keys(S.feedback).length;
-  $("#feedback").hidden = !nF; $("#kopieren").textContent = `Rückmeldungen kopieren (${nF})`; $("#kText").hidden = true;
-  $("#kInfo").textContent = "Deine Gründe bei „Passt nicht“. Sie liegen nur auf diesem Gerät.";
-  $$("#models button").forEach((b) => b.setAttribute("aria-pressed", S.f.models.includes(b.dataset.v)));
 }
 function setF(p) { Object.assign(S.f, p); store.set("filter", S.f); syncF(); render(); }
-const flip = (l, v) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
 $("#filterBtn").onclick = () => { syncF(); open("#filter"); };
 $("#q").oninput = (e) => setF({ q: e.target.value });
 $("#q").onkeydown = (e) => { if (e.key === "Enter") $("#filter").close(); };
 $("#sort").onchange = (e) => setF({ sort: e.target.value });
 $("#tage").onchange = (e) => setF({ tage: +e.target.value });
 $("#match").oninput = (e) => setF({ match: +e.target.value });
-$("#models").onclick = (e) => { const v = e.target.dataset.v; if (v) setF({ models: flip(S.f.models, v) }); };
 $("#reset").onclick = () => setF({ ...F0 });
-$("#wieder").onclick = () => { S.hidden.clear(); store.set("hidden", []); syncF(); render(); };
+$("#wieder").onclick = () => {
+  const h = S.hidden, g = S.feedback;
+  const setzen = (hidden, feedback) => { S.hidden = hidden; S.feedback = feedback; store.set("hidden", [...hidden]); store.set("feedback", feedback); syncF(); render(); };
+  setzen(new Set(), {}); $("#filter").close();
+  toast("Alle ausgeblendeten Stellen sind zurück", () => setzen(h, g));
+};
 
 async function laden() {
   try {

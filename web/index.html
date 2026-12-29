@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F2F2F3">
 <meta name="apple-mobile-web-app-title" content="Stellenkompass">
@@ -30,20 +30,19 @@
   <p class="info" id="info" role="status">Stellen werden geladen …</p>
   <div id="karriere"></div>
   <button type="button" class="btn" id="beworben" hidden></button>
+  <button type="button" class="btn" id="passtNicht" hidden></button>
   <div id="feed"></div>
   <div id="ende"></div>
 </main>
 
-<dialog id="filter" aria-labelledby="fT">
+<dialog id="filter" class="oben" aria-labelledby="fT">
   <div class="sheet">
     <h2 id="fT">Filter</h2>
     <label>Suchbegriff<input id="q" type="search" placeholder="Titel oder Firma" autocomplete="off"></label>
     <label>Sortieren<select id="sort"><option value="match">Beste Wertung zuerst</option><option value="new">Neueste zuerst</option></select></label>
     <label>Veröffentlicht<select id="tage"><option value="0">Alle</option><option value="1">Letzte 24 Stunden</option><option value="7">Letzte Woche</option><option value="14">Letzte 2 Wochen</option><option value="30">Letzter Monat</option></select></label>
     <label id="matchF"><span class="split">Mindestpunkte<output id="matchV">alle</output></span><input id="match" type="range" min="0" max="90" step="5"></label>
-    <fieldset><legend>Arbeitsmodell</legend><div class="chips" id="models"><button type="button" data-v="Hybrid">Hybrid</button><button type="button" data-v="Remote">Remote</button></div></fieldset>
     <button type="button" class="link" id="wieder">Ausgeblendete Stellen wieder zeigen</button>
-    <div id="feedback"><button type="button" class="btn" id="kopieren"></button><p id="kInfo" role="status"></p><textarea id="kText" rows="6" readonly hidden aria-label="Rückmeldungen als Text"></textarea></div>
     <div class="row"><button type="button" class="btn" id="reset">Zurücksetzen</button><button type="button" class="btn dark" data-close>Anzeigen</button></div>
   </div>
 </dialog>
@@ -55,7 +54,7 @@
     <div class="row"><button type="button" class="btn" data-close>Schließen</button><button type="button" class="btn" id="aMerken">Merken</button><a class="btn dark" id="aLink" target="_blank" rel="noopener">Zur Anzeige</a></div>
   </div>
 </dialog>
-<dialog id="grund" aria-labelledby="gT">
+<dialog id="grund" class="oben" aria-labelledby="gT">
   <div class="sheet">
     <div><h2 id="gT">Warum passt sie nicht?</h2><p id="gF"></p></div>
     <div class="gruende" id="gruende">
@@ -67,6 +66,13 @@
     </div>
     <form id="gForm"><label>Anderer Grund<span class="split"><input id="gText" type="text" maxlength="200" autocomplete="off"><button type="submit" class="btn">Speichern</button></span></label></form>
     <div class="row"><button type="button" class="btn" data-close>Abbrechen</button><button type="button" class="btn" id="gOhne">Ohne Grund ausblenden</button></div>
+  </div>
+</dialog>
+<dialog id="gruendeListe" aria-labelledby="kT">
+  <div class="sheet">
+    <div><h2 id="kT">Passt nicht</h2><p id="kInfo" role="status"></p><textarea id="kText" rows="6" readonly hidden aria-label="Rückmeldungen als Text"></textarea></div>
+    <ul id="kListe"></ul>
+    <div class="row"><button type="button" class="btn" data-close>Schließen</button><button type="button" class="btn dark" id="kopieren">Liste kopieren</button></div>
   </div>
 </dialog>
 <div id="toast" role="status"><span></span><button type="button" hidden>Rückgängig</button></div>
