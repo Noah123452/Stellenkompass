@@ -7,10 +7,10 @@ const store = {
   set(k, v) { try { localStorage.setItem("skm." + k, JSON.stringify(v)); } catch { /* privater Modus */ } },
 };
 const PAGE = 15;
-const F0 = { q: "", sort: "match", match: 50, models: [] };
+const F0 = { q: "", sort: "match", match: 50, tage: 0, models: [] };
 const S = {
   data: null, view: store.get("view", "entdecken"), firma: null, f: { ...F0, ...store.get("filter", {}) },
-  saved: store.get("saved", {}), applied: store.get("applied", {}), hidden: new Set(store.get("hidden", [])),
+  saved: store.get("saved", {}), applied: store.get("applied", {}), hidden: new Set(store.get("hidden", [])), feedback: store.get("feedback", {}),
   mitBeworben: store.get("mitBeworben", false), known: null, list: [], shown: 0,
 };
 const COLORS = ["#1F6FEB", "#0E8A5F", "#C2185B", "#5B3CC4", "#B4580B", "#0F7C8C"];
@@ -36,7 +36,7 @@ function card(j) {
     j.weg && `<span class="t weg">Nicht mehr in der Liste</span>`,
     j.model && `<span class="t">${esc(j.model)}</span>`, j.salary && `<span class="t">${esc(j.salary)}</span>`,
   ].filter(Boolean).join("");
-  const kw = r ? [...r.warn.map((x) => `<span class="warn">${esc(x)}</span>`), ...r.hits.map((x) => `<span class="hit">✓ ${esc(x)}</span>`), ...r.miss.map((x) => `<span class="miss">fehlt: ${esc(x)}</span>`)].join("") : "";
+  const punkte = r ? [["Hinweise", r.warn], ["Passt", r.hits], ["Fehlt", r.miss]].filter(([, l]) => l.length).map(([n, l]) => `<p><strong>${n}:</strong> ${esc(l.map((x) => x.replace(/\.$/, "")).join(", "))}</p>`).join("") : "";
   const go = safe(j.applyUrl) || safe(j.url) || safe(j.careerUrl);
   const zwei = safe(j.applyUrl) && safe(j.url) && j.url !== j.applyUrl ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Anzeige</a>`
     : safe(j.careerUrl) && go !== j.careerUrl ? `<a class="btn" href="${esc(j.careerUrl)}" target="_blank" rel="noopener">Karriereseite</a>` : "";
@@ -46,10 +46,9 @@ function card(j) {
     ${tags ? `<div class="tags">${tags}</div>` : ""}
     ${j.text ? `<p class="text">${esc(j.text)}</p>` : ""}
     <button type="button" class="link" data-a="lesen">Ganze Beschreibung lesen</button>
-    ${kw ? `<div class="kw">${kw}</div>` : ""}
-    ${r ? `<details><summary>Wertung: ${esc(r.status)}</summary><dl>${TEILE.map(([k, n]) => `<div><dt>${n}</dt><dd>${String(Math.round(r.teile[k])).replace("-", "−")}</dd></div>`).join("")}</dl></details>` : ""}
+    ${r ? `<details><summary>Wertung: ${esc(r.status)}</summary><dl>${TEILE.map(([k, n]) => `<div><dt>${n}</dt><dd>${String(Math.round(r.teile[k])).replace("-", "−")}</dd></div>`).join("")}</dl>${punkte}</details>` : ""}
     <div class="row">${go ? `<a class="btn dark" href="${esc(go)}" target="_blank" rel="noopener">${safe(j.applyUrl) ? "Zur Bewerbung" : "Zur Anzeige"}</a>` : ""}${zwei}</div>
-    <div class="akt">${app ? "" : `<button type="button" data-a="saved" aria-pressed="${saved}">${saved ? "Gemerkt" : "Merken"}</button>`}<button type="button" data-a="applied" aria-pressed="${!!app}">Beworben</button>${app ? "" : `<button type="button" data-a="hide">Ausblenden</button>`}</div>
+    <div class="akt">${app ? "" : `<button type="button" data-a="saved" aria-pressed="${saved}">${saved ? "Gemerkt" : "Merken"}</button>`}<button type="button" data-a="applied" aria-pressed="${!!app}">Beworben</button>${app ? "" : `<button type="button" data-a="hide">Passt nicht</button>`}</div>
   </article>`;
 }
 
@@ -65,7 +64,9 @@ function render(top = true) {
   $$(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === S.view));
   $("#savedN").textContent = offen() || "";
   const all = basis(), words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const passt = all.filter((j) => words.every((w) => `${j.title} ${j.company}`.toLowerCase().includes(w))
+  // Die Jobbörse nennt nur den Tag, "24 Stunden" heißt deshalb: heute oder gestern
+  const frisch = (j) => S.view === "gemerkt" || !f.tage || (!!j.posted && Math.round((new Date().setHours(0, 0, 0, 0) - new Date(j.posted + "T00:00:00")) / 864e5) <= f.tage);
+  const passt = all.filter((j) => words.every((w) => `${j.title} ${j.company}`.toLowerCase().includes(w)) && frisch(j)
     && (!f.models.length || f.models.includes(j.model)) && (S.view === "gemerkt" || !f.match || !j.r || j.r.score >= f.match));
   const strip = $("#firmen"); strip.hidden = S.view !== "wunsch";
   const zahl = (c) => passt.filter((j) => j.companyId === c.id).length;
@@ -79,7 +80,7 @@ function render(top = true) {
   if (S.view === "gemerkt") S.list.sort((a, b) => !!S.applied[a.id] - !!S.applied[b.id]); // Beworbene ans Ende
   const nB = Object.keys(S.saved).length - offen(), bw = $("#beworben");
   bw.hidden = S.view !== "gemerkt" || !nB; bw.setAttribute("aria-pressed", S.mitBeworben); bw.textContent = `Beworbene ${S.mitBeworben ? "ausblenden" : "einblenden"} (${nB})`;
-  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.models.length ? 1 : 0);
+  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.tage ? 1 : 0) + (f.models.length ? 1 : 0);
   $("#filterN").textContent = n || "";
   const stand = new Date(S.data.stand).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
   $("#info").textContent = `${S.list.length} ${S.list.length === 1 ? "Stelle" : "Stellen"} · Stand ${stand} Uhr`;
@@ -133,6 +134,7 @@ async function lesen(j) {
   const go = safe(j.applyUrl) || safe(j.url) || safe(j.careerUrl), ziel = $("#aText");
   $("#aLink").hidden = !go; if (go) $("#aLink").href = go;
   $("#aLink").textContent = safe(j.applyUrl) ? "Zur Bewerbung" : "Zur Anzeige";
+  merkKnopf(j);
   ziel.textContent = "Beschreibung wird geladen …"; ziel.dataset.id = j.id; open("#anzeige");
   let t = S.saved[j.id]?.voll, fehler = false;
   if (!t) try { t = (await texte())[j.id]; } catch { fehler = true; }
@@ -146,11 +148,8 @@ $("#feed").addEventListener("click", (e) => {
   const el = b.closest("article"), id = el.dataset.id, j = S.list.find((x) => x.id === id), a = b.dataset.a;
   if (a === "lesen") return lesen(j);
   if (a === "hide") {
-    const war = S.saved[id];
-    S.hidden.add(id); delete S.saved[id];
-    const sichern = () => { store.set("hidden", [...S.hidden]); store.set("saved", S.saved); };
-    sichern(); render(false);
-    return toast("Ausgeblendet", () => { S.hidden.delete(id); if (war) S.saved[id] = war; sichern(); render(false); });
+    $("#gText").value = ""; $("#gF").textContent = `${j.title} · ${j.company}`; $("#grund").dataset.id = id;
+    return open("#grund");
   }
   if (a === "applied") {
     const datumAlt = S.applied[id], war = S.saved[id];
@@ -167,15 +166,23 @@ $("#feed").addEventListener("click", (e) => {
       sichern();
     });
   }
-  if (S[a][id]) delete S[a][id];
-  else { const { neu, ...rest } = j; S.saved[id] = rest; }
-  store.set(a, S[a]); store.set("saved", S.saved);
-  if (S.saved[id]) textSichern(id);
-  $("#savedN").textContent = offen() || "";
-  if (a === "saved" && S.view === "gemerkt") return render(false);
-  el.outerHTML = card(j);
-  $(`article[data-id="${CSS.escape(id)}"] [data-a="${a}"]`)?.focus({ preventScroll: true });
+  merken(j);
+  $(`article[data-id="${CSS.escape(id)}"] [data-a="saved"]`)?.focus({ preventScroll: true });
 });
+function merken(j) {
+  if (S.saved[j.id]) delete S.saved[j.id];
+  else { const { neu, weg, ...rest } = j; S.saved[j.id] = rest; }
+  store.set("saved", S.saved);
+  if (S.saved[j.id]) textSichern(j.id);
+  $("#savedN").textContent = offen() || "";
+  if (S.view === "gemerkt") return render(false);
+  const el = $(`article[data-id="${CSS.escape(j.id)}"]`); if (el) el.outerHTML = card(j);
+}
+function merkKnopf(j) {
+  const b = $("#aMerken"), an = !!S.saved[j.id];
+  b.hidden = !!S.applied[j.id]; b.setAttribute("aria-pressed", an); b.textContent = an ? "✓ Gemerkt" : "Merken";
+  b.onclick = () => { merken(j); merkKnopf(j); };
+}
 $("#beworben").onclick = () => { S.mitBeworben = !S.mitBeworben; store.set("mitBeworben", S.mitBeworben); render(); };
 $(".tabs").onclick = (e) => { const v = e.target.closest("button")?.dataset.view; if (v) { S.view = v; store.set("view", v); render(); } };
 $("#firmen").onclick = (e) => {
@@ -183,12 +190,49 @@ $("#firmen").onclick = (e) => {
   const x = $("#firmen").scrollLeft; S.firma = b.dataset.id || null; render(); $("#firmen").scrollLeft = x;
 };
 
+// Passt nicht: Stelle ausblenden und den Grund nur auf diesem Gerät merken
+function passtNicht(grund) {
+  const id = $("#grund").dataset.id, j = S.list.find((x) => x.id === id);
+  $("#grund").close();
+  if (!j) return;
+  const war = S.saved[id], alt = S.feedback[id];
+  const sichern = () => { store.set("hidden", [...S.hidden]); store.set("saved", S.saved); store.set("feedback", S.feedback); render(false); };
+  S.hidden.add(id); delete S.saved[id];
+  if (grund) S.feedback[id] = { titel: j.title, firma: j.company, punkte: j.r?.score ?? null, grund, treffer: j.r?.hits ?? [], fehlt: j.r?.miss ?? [], hinweise: j.r?.warn ?? [] };
+  sichern();
+  toast(grund ? "Ausgeblendet, Grund gemerkt" : "Ausgeblendet", () => {
+    S.hidden.delete(id); if (war) S.saved[id] = war;
+    if (alt) S.feedback[id] = alt; else delete S.feedback[id];
+    sichern();
+  });
+}
+$("#gruende").onclick = (e) => { const g = e.target.dataset.g; if (g) passtNicht(g); };
+$("#gForm").onsubmit = (e) => { e.preventDefault(); const t = $("#gText").value.trim(); if (t) passtNicht("Sonstiges: " + t); else $("#gText").focus(); };
+$("#gOhne").onclick = () => passtNicht("");
+function rueckmeldungen() {
+  const l = Object.values(S.feedback);
+  return `Stellenkompass: ${l.length} Rückmeldungen „Passt nicht“\n\n` + l.map((x, i) => [
+    `${i + 1}. ${x.titel} (${x.firma})`, `   Grund: ${x.grund}`, `   Punkte: ${x.punkte ?? "keine Wertung"}`,
+    x.treffer.length && `   Treffer: ${x.treffer.join(", ")}`, x.fehlt.length && `   Fehlt: ${x.fehlt.join(", ")}`, x.hinweise.length && `   Hinweise: ${x.hinweise.join(", ")}`,
+  ].filter(Boolean).join("\n")).join("\n\n");
+}
+$("#kopieren").onclick = async () => {
+  const text = rueckmeldungen(), feld = $("#kText");
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+  $("#kInfo").textContent = ok ? "Kopiert. Füge den Text jetzt im Chat mit Claude ein." : "Automatisch kopieren ging nicht. Markiere den Text unten und kopiere ihn.";
+  feld.value = text; feld.hidden = ok; if (!ok) feld.select();
+};
+
 // Filter
 const open = (d) => { $(d).showModal(); $(d).querySelector(".sheet").scrollTop = 0; };
 $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 function syncF() {
-  $("#q").value = S.f.q; $("#sort").value = S.f.sort; $("#match").value = S.f.match; $("#matchV").textContent = S.f.match ? `ab ${S.f.match}` : "alle";
+  $("#q").value = S.f.q; $("#sort").value = S.f.sort; $("#tage").value = S.f.tage; $("#match").value = S.f.match; $("#matchV").textContent = S.f.match ? `ab ${S.f.match}` : "alle";
   $("#wieder").hidden = !S.hidden.size;
+  const nF = Object.keys(S.feedback).length;
+  $("#feedback").hidden = !nF; $("#kopieren").textContent = `Rückmeldungen kopieren (${nF})`; $("#kText").hidden = true;
+  $("#kInfo").textContent = "Deine Gründe bei „Passt nicht“. Sie liegen nur auf diesem Gerät.";
   $$("#models button").forEach((b) => b.setAttribute("aria-pressed", S.f.models.includes(b.dataset.v)));
 }
 function setF(p) { Object.assign(S.f, p); store.set("filter", S.f); syncF(); render(); }
@@ -197,6 +241,7 @@ $("#filterBtn").onclick = () => { syncF(); open("#filter"); };
 $("#q").oninput = (e) => setF({ q: e.target.value });
 $("#q").onkeydown = (e) => { if (e.key === "Enter") $("#filter").close(); };
 $("#sort").onchange = (e) => setF({ sort: e.target.value });
+$("#tage").onchange = (e) => setF({ tage: +e.target.value });
 $("#match").oninput = (e) => setF({ match: +e.target.value });
 $("#models").onclick = (e) => { const v = e.target.dataset.v; if (v) setF({ models: flip(S.f.models, v) }); };
 $("#reset").onclick = () => setF({ ...F0 });

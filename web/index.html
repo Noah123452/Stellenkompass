@@ -15,7 +15,7 @@
 <body>
 <header class="top">
   <div class="bar">
-    <svg width="32" height="27" viewBox="320 420 1408 1160" aria-hidden="true"><rect x="704" y="482" width="640" height="400" rx="90" fill="none" stroke="#3B2E8C" stroke-width="92"/><path d="M344 1070V770a130 130 0 0 1 130-130h1100a130 130 0 0 1 130 130v300z" fill="#3B2E8C"/><path d="M344 1130v300a130 130 0 0 0 130 130h1100a130 130 0 0 0 130-130v-300z" fill="#8F80DA"/><circle cx="1024" cy="1100" r="350" fill="#F2F2F3"/><circle cx="1024" cy="1100" r="270" fill="none" stroke="#3B2E8C" stroke-width="60"/><g transform="rotate(38 1024 1100)"><path d="M1024 880l80 220h-160z" fill="#1FA971"/><path d="M1024 1320l80-220h-160z" fill="#3B2E8C"/></g></svg>
+    <svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0F766E"/><path d="M322 322L400 400" stroke="#fff" stroke-width="52" stroke-linecap="round"/><circle cx="228" cy="228" r="122" fill="none" stroke="#fff" stroke-width="38"/><g transform="rotate(40 228 228)"><path d="M228 154L258 228H198Z" fill="#FFC857"/><path d="M228 302L258 228H198Z" fill="#fff"/></g></svg>
     <h1>Stellenkompass</h1>
     <button class="pill" id="filterBtn" type="button">Filter<span id="filterN"></span></button>
   </div>
@@ -39,9 +39,11 @@
     <h2 id="fT">Filter</h2>
     <label>Suchbegriff<input id="q" type="search" placeholder="Titel oder Firma" autocomplete="off"></label>
     <label>Sortieren<select id="sort"><option value="match">Beste Wertung zuerst</option><option value="new">Neueste zuerst</option></select></label>
+    <label>Veröffentlicht<select id="tage"><option value="0">Alle</option><option value="1">Letzte 24 Stunden</option><option value="7">Letzte Woche</option><option value="14">Letzte 2 Wochen</option><option value="30">Letzter Monat</option></select></label>
     <label id="matchF"><span class="split">Mindestpunkte<output id="matchV">alle</output></span><input id="match" type="range" min="0" max="90" step="5"></label>
     <fieldset><legend>Arbeitsmodell</legend><div class="chips" id="models"><button type="button" data-v="Hybrid">Hybrid</button><button type="button" data-v="Remote">Remote</button></div></fieldset>
     <button type="button" class="link" id="wieder">Ausgeblendete Stellen wieder zeigen</button>
+    <div id="feedback"><button type="button" class="btn" id="kopieren"></button><p id="kInfo" role="status"></p><textarea id="kText" rows="6" readonly hidden aria-label="Rückmeldungen als Text"></textarea></div>
     <div class="row"><button type="button" class="btn" id="reset">Zurücksetzen</button><button type="button" class="btn dark" data-close>Anzeigen</button></div>
   </div>
 </dialog>
@@ -50,7 +52,21 @@
   <div class="sheet">
     <div><h2 id="aT"></h2><p id="aF"></p></div>
     <div id="aText" class="lang"></div>
-    <div class="row"><button type="button" class="btn" data-close>Schließen</button><a class="btn dark" id="aLink" target="_blank" rel="noopener">Zur Anzeige</a></div>
+    <div class="row"><button type="button" class="btn" data-close>Schließen</button><button type="button" class="btn" id="aMerken">Merken</button><a class="btn dark" id="aLink" target="_blank" rel="noopener">Zur Anzeige</a></div>
+  </div>
+</dialog>
+<dialog id="grund" aria-labelledby="gT">
+  <div class="sheet">
+    <div><h2 id="gT">Warum passt sie nicht?</h2><p id="gF"></p></div>
+    <div class="gruende" id="gruende">
+      <button type="button" data-g="Zu viel Erfahrung verlangt">Zu viel Erfahrung verlangt</button>
+      <button type="button" data-g="Falscher Bereich">Falscher Bereich</button>
+      <button type="button" data-g="Fähigkeiten fehlen mir">Fähigkeiten fehlen mir</button>
+      <button type="button" data-g="Ort oder Arbeitszeit">Ort oder Arbeitszeit</button>
+      <button type="button" data-g="Firma interessiert mich nicht">Firma interessiert mich nicht</button>
+    </div>
+    <form id="gForm"><label>Anderer Grund<span class="split"><input id="gText" type="text" maxlength="200" autocomplete="off"><button type="submit" class="btn">Speichern</button></span></label></form>
+    <div class="row"><button type="button" class="btn" data-close>Abbrechen</button><button type="button" class="btn" id="gOhne">Ohne Grund ausblenden</button></div>
   </div>
 </dialog>
 <div id="toast" role="status"><span></span><button type="button" hidden>Rückgängig</button></div>

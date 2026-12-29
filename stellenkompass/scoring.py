@@ -35,7 +35,7 @@ def eins_von(begriffe, text):
 
 
 def _zeilen(text):
-    return [z for z in re.split(r"\n|(?<=[.;!?])\s+(?=\w)", text) if z.strip()]
+    return [z for z in re.split(r"\n|(?<=[.;!?])\s+(?=\w)|(?<=[.;!?])-\s", text) if z.strip()]
 
 
 def _titel(titel, p):
@@ -48,24 +48,57 @@ def _titel(titel, p):
     return max(0, min(p["gewichtung"]["titel_max"], punkte)), gruppe or {}
 
 
+_ERSTE = re.compile(r"\berste[nrs]?\s+(?:[\w-]+,?\s+){0,3}?[\w-]*erfahrung|\b(?:initial|first)\s+(?:[\w-]+\s+){0,3}?experience")
+_PRAKTIKA = re.compile(r"praktik(?:um|a)|werkstud|internship|working student|abschlussarbeit")
+_WUNSCH_DAVOR = re.compile(r"(?:idealerweise|ideally|gerne|wünschenswert|optional|im idealfall|bestenfalls)[^,;:]{0,45}$")
+_WUNSCH_DANACH = re.compile(r"^[^,;]*?(?:von vorteil|wünschenswert|ein plus|a plus|nice to have|preferred|kein muss|not required)")
+_ERSTE_DAVOR = re.compile(r"\b(?:erste[nrs]?|initial|first)\s+(?:[\w-]+,?\s+){0,3}\(?$")
+# Eindeutig nur ein Ersatz für das Studium, z. B. "alternativ mehrjährige Erfahrung"
+_ALTERNATIV = re.compile(r"alternativ|(?:akademische|abschluss)[^.;]*kann durch|basierend auf|(?:oder|bzw\.?|beziehungsweise)\s+(?!(?:eine[rn]?\s+)?(?:vergleichbar|gleichwertig|ähnlich))(?:[\w-]+,?\s+){0,4}(?:ausbildung|techniker\w*|meister\w*)\s+(?:mit|und)\b[^,;]{0,25}$|(?:beziehungsweise|bzw\.)\s*$")
+# Mehrdeutig, z. B. "Studium oder vergleichbare Qualifikation mit relevanter Erfahrung"
+_VERGLEICHBAR = re.compile(r"(?:vergleichbare|gleichwertige|ähnliche)[nr]?\s+(?:[\w-]+\s+)?(?:qualifikation|ausbildung|abschluss)")
+_GEHALT = re.compile(r"(?:abhängig von|je nach|depending on|based on)[^,;]{0,30}$")
+_EIGENWERBUNG = re.compile(r"\b(?:unser(?:e[nrsm]?)?|our)\s+(?:(?!team)[\w-]+\s+){0,3}$|\b(?:seit|wir haben|wir verfügen|wir blicken|wir bieten|we have|we offer|blickt)\b[^.;]{0,40}$")
+_JAHRE = re.compile(r"(\d{1,2})\s*(?:\+|(?:-|bis|to)\s*\d{1,2})?\s*\+?\s*(?:jahr|year)")
+
+
 def _erfahrung(text, p):
+    """Punkte für das Erfahrungslevel und, falls verlangt, die Textstelle mit mehrjähriger Erfahrung."""
     e = p["erfahrungslevel"]
-    jahre = []
-    for z in _zeilen(text):
-        if not re.search(r"erfahrung|experience", z):
-            continue
-        z = re.sub(r"\b(" + "|".join(ZAHLWORT) + r")(?=\s+(?:jahr|year))", lambda m: str(ZAHLWORT[m.group(1)]), z)
-        for m in re.finditer(r"(\d{1,2})\s*(?:\+|-\s*\d{1,2}|bis\s+\d{1,2})?\s*\+?\s*(?:jahr|year)", z):
-            jahre.append(int(m.group(1)))
-    werte = []
-    if eins_von(e["einstieg"]["begriffe"], text):
+    m = e["mehrjaehrig"]
+    wort = "|".join(re.escape(w) for w in sorted(m["woerter"], key=len, reverse=True))
+    fest = "|".join(re.escape(w) for w in m["feste_begriffe"])
+    fordern = re.compile(rf"\b(?:{wort})[a-z]*\W+(?:(?!kenntnis|wissen|knowledge)[\w/.-]+,?\s+){{0,5}}?[\w-]*(?:erfahrung|experience|berufspraxis)|\b(?:{fest})")
+    jahre, stelle = [], None
+    erste = bool(_ERSTE.search(text))
+    text_glatt = re.sub(r"\*\*|__", "", text)
+    # Manche Anzeigen brechen mitten im Satz um: "Mehrjährige<Umbruch>Berufserfahrung"
+    text_glatt = re.sub(rf"(\b(?:{wort}|jahre?|years?)[a-z]*)\s*\n\s*(?=\w)", r"\1 ", text_glatt)
+    for z in _zeilen(text_glatt):
+        z = re.sub(r"\b(" + "|".join(ZAHLWORT) + r")(?=\s+(?:jahr|year))", lambda t: str(ZAHLWORT[t.group(1)]), z)
+        funde = [(t, None) for t in fordern.finditer(z)]
+        if re.search(r"erfahrung|experience|berufspraxis", z):
+            funde += [(t, int(t.group(1))) for t in _JAHRE.finditer(z)]
+        for t, zahl in funde:
+            davor, danach = z[:t.start()], z[t.end():]
+            if any(r.search(davor) for r in (_EIGENWERBUNG, _WUNSCH_DAVOR, _ERSTE_DAVOR, _ALTERNATIV, _GEHALT)):
+                continue
+            if _WUNSCH_DANACH.search(danach) or (erste and _VERGLEICHBAR.search(davor)):
+                continue
+            if zahl is not None:
+                jahre.append(zahl)
+                if zahl < m["ab_jahren"]:
+                    continue
+            elif _PRAKTIKA.search(z):
+                continue
+            stelle = stelle or z.strip(" \t•-–*·")
+    nach_jahren = next(s["punkte"] for s in e["nach_mindestjahren"] if min(jahre) <= s["bis_jahre"]) if jahre else None
+    if stelle:
+        return min(m["punkte"], m["punkte"] if nach_jahren is None else nach_jahren), stelle
+    werte = [nach_jahren] if jahre else []
+    if erste or eins_von(e["einstieg"]["begriffe"], text):
         werte.append(e["einstieg"]["punkte"])
-    if jahre:
-        werte.append(next(s["punkte"] for s in e["nach_mindestjahren"] if min(jahre) <= s["bis_jahre"]))
-    werte = [sum(werte) / len(werte)] if werte else []
-    if eins_von(e["mehrjaehrig"]["begriffe"], text):
-        werte.append(e["mehrjaehrig"]["punkte"])
-    return min(werte) if werte else e["keine_angabe_punkte"]
+    return (sum(werte) / len(werte) if werte else e["keine_angabe_punkte"]), None
 
 
 def _luecken(text, p):
@@ -104,7 +137,7 @@ def bewerte(titel, text, p, ort=None):
               for f in treffer)
     faehig_pkt = g["faehigkeiten_max"] * min(1, roh / g["faehigkeiten_punkte_fuer_volle_wertung"])
     faehig_pkt = max(faehig_pkt, gruppe.get("faehigkeiten_mindestens", 0))
-    erf_pkt = _erfahrung(voll, p)
+    erf_pkt, viel_erfahrung = _erfahrung(voll, p)
     ort_pkt = max((o["punkte"] for o in p["ort"] if eins_von(o["begriffe"], ort_text)), default=p["ort_sonst_punkte"])
     br_pkt = max((b["punkte"] for b in p["branche"] if eins_von(b["begriffe"], voll)), default=p["branche_sonst_punkte"])
     luecken = _luecken(voll, p)
@@ -113,6 +146,10 @@ def bewerte(titel, text, p, ort=None):
     rahmen_pkt = sum(r["punkte"] for r in rahmen)
 
     score = round(max(0, min(100, titel_pkt + faehig_pkt + erf_pkt + ort_pkt + br_pkt - abzug + rahmen_pkt)))
+    hinweise = [f"{r['name']}: {r['hinweis']}" for r in rahmen]
+    if viel_erfahrung:
+        score = min(score, p["erfahrungslevel"]["mehrjaehrig"]["hoechstwertung"])
+        hinweise.insert(0, "Verlangt viel Berufserfahrung")
     return {
         "score": score,
         "status": next(a["status"] for a in p["ampel"] if score >= a["ab"]),
@@ -121,5 +158,6 @@ def bewerte(titel, text, p, ort=None):
                        "ort": ort_pkt, "branche": br_pkt, "luecken": -abzug, "rahmen": rahmen_pkt},
         "staerken": [f["name"] for f in sorted(treffer, key=lambda f: -f["punkte"])],
         "luecken": [x["name"] for x in luecken],
-        "hinweise": [f"{r['name']}: {r['hinweis']}" for r in rahmen],
+        "hinweise": hinweise,
+        "viel_erfahrung": viel_erfahrung,
     }

@@ -101,8 +101,8 @@
   ]
  },
  "erfahrungslevel": {
-  "regel": "Kleinste genannte Jahreszahl zählt. Stehen Jahreszahl und Einstiegsbegriff in der Anzeige, zählt der Mittelwert. Steht zusätzlich 'mehrjährig' in der Anzeige, gilt der niedrigere Punktwert.",
-  "einstieg": {"punkte": 20, "begriffe": ["berufseinsteiger", "berufseinstieg", "absolvent", "erste berufserfahrung", "erste erfahrung", "erste praktische erfahrung", "initial professional experience", "initial experience", "first experience", "entry level", "entry-level", "new professionals", "graduate"]},
+  "regel": "Verlangt die Anzeige mehrere Jahre oder einschlägige Erfahrung, gibt es höchstens 'hoechstwertung' Punkte. Erste Erfahrung, Praktika, Wünsche ('idealerweise', 'von Vorteil'), Alternativen zum Studium und Eigenwerbung der Firma zählen nicht dazu.",
+  "einstieg": {"punkte": 20, "begriffe": ["berufseinsteiger", "berufseinstieg", "berufsanfänger", "absolvent", "initial experience", "first experience", "entry level", "entry-level", "new professionals", "graduate"]},
   "nach_mindestjahren": [
    {"bis_jahre": 1, "punkte": 20},
    {"bis_jahre": 2, "punkte": 15},
@@ -110,7 +110,13 @@
    {"bis_jahre": 4, "punkte": 5},
    {"bis_jahre": 99, "punkte": 0}
   ],
-  "mehrjaehrig": {"punkte": 8, "begriffe": ["mehrjährig", "viele jahre", "several years", "many years", "langjährig", "einschlägige berufserfahrung", "umfangreiche erfahrung", "proven track record", "extensive experience", "extensive professional experience", "extensive years", "umfangreiche berufserfahrung", "fundierte berufserfahrung", "fundierter berufserfahrung"]},
+  "mehrjaehrig": {
+   "punkte": 8,
+   "hoechstwertung": 49,
+   "ab_jahren": 2,
+   "woerter": ["mehrjährig", "langjährig", "mehrere jahre", "mehreren jahren", "einige jahre", "einigen jahren", "viele jahre", "einschlägig", "relevant", "fundiert", "umfangreich", "umfassend", "nachgewiesen", "nachweisbar", "nachweislich", "ausgewiesen", "several years", "many years", "multiple years", "years of", "extensive", "proven", "demonstrated", "significant"],
+   "feste_begriffe": ["proven track record", "mehrjährige tätigkeit", "mehrjährige praxis", "langjährige praxis", "langjährige tätigkeit"]
+  },
   "keine_angabe_punkte": 14
  },
  "ort": [
