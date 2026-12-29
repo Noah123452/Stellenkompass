@@ -39,6 +39,8 @@
   <div class="sheet">
     <h2 id="fT">Filter</h2>
     <label>Suchbegriff<input id="q" type="search" placeholder="Titel oder Firma" autocomplete="off"></label>
+    <div class="zwei"><label>Stadt<select id="ort"></select></label>
+    <label id="kmF">Umkreis<select id="km"><option value="0">Nur diese Stadt</option><option value="10">10 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="40">40 km</option><option value="50">50 km</option></select></label></div>
     <label>Sortieren<select id="sort"><option value="match">Beste Wertung zuerst</option><option value="new">Neueste zuerst</option></select></label>
     <label>Veröffentlicht<select id="tage"><option value="0">Alle</option><option value="1">Letzte 24 Stunden</option><option value="7">Letzte Woche</option><option value="14">Letzte 2 Wochen</option><option value="30">Letzter Monat</option></select></label>
     <label id="matchF"><span class="split">Mindestpunkte<output id="matchV">alle</output></span><input id="match" type="range" min="0" max="90" step="5"></label>

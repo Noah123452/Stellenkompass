@@ -7,7 +7,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("skm." + k, JSON.stringify(v)); } catch { /* privater Modus */ } },
 };
 const PAGE = 15;
-const F0 = { q: "", sort: "match", match: 50, tage: 0 };
+const F0 = { q: "", sort: "match", match: 50, tage: 0, ort: "Berlin", km: 40 };
 const S = {
   data: null, view: store.get("view", "entdecken"), firma: null, f: { ...F0, ...store.get("filter", {}) },
   saved: store.get("saved", {}), applied: store.get("applied", {}), hidden: new Set(store.get("hidden", [])), feedback: store.get("feedback", {}),
@@ -55,6 +55,20 @@ function card(j) {
   </article>`;
 }
 
+function kmZwischen([a, b], [c, d]) {
+  const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+const ortVon = (name) => (S.data.orte || []).find((o) => name.startsWith(o[0]));
+// km 0 heißt: nur diese Stadt. Stellen ohne bekannte Lage werden bei einem Umkreis nicht versteckt.
+function inDerNaehe(j) {
+  const { ort, km } = S.f, ziel = ort && ortVon(ort);
+  if (S.view === "gemerkt" || !ziel || j.remote) return true;
+  const stadt = (j.place || "").split(" · ")[0];
+  if (!km || stadt.startsWith(ziel[0])) return stadt.startsWith(ziel[0]) && (!km || !j.geo || kmZwischen(j.geo, ziel.slice(1)) <= km);
+  const lage = j.geo || ortVon(stadt)?.slice(1);
+  return !lage || kmZwischen(lage, ziel.slice(1)) <= km;
+}
 function basis() {
   if (S.view !== "gemerkt") return S.data.jobs.filter((j) => j.view === S.view && !S.hidden.has(j.id) && !S.applied[j.id]);
   const live = new Map(S.data.jobs.map((j) => [j.id, j]));
@@ -69,7 +83,7 @@ function render(top = true) {
   const all = basis(), words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
   // Die Jobbörse nennt nur den Tag, "24 Stunden" heißt deshalb: heute oder gestern
   const frisch = (j) => S.view === "gemerkt" || !f.tage || (!!j.posted && Math.round((new Date().setHours(0, 0, 0, 0) - new Date(j.posted + "T00:00:00")) / 864e5) <= f.tage);
-  const passt = all.filter((j) => words.every((w) => `${j.title} ${j.company}`.toLowerCase().includes(w)) && frisch(j)
+  const passt = all.filter((j) => words.every((w) => `${j.title} ${j.company}`.toLowerCase().includes(w)) && frisch(j) && inDerNaehe(j)
     && (S.view === "gemerkt" || !f.match || !j.r || j.r.score >= f.match));
   const strip = $("#firmen"); strip.hidden = S.view !== "wunsch";
   const zahl = (c) => passt.filter((j) => j.companyId === c.id).length;
@@ -85,10 +99,10 @@ function render(top = true) {
   bw.hidden = S.view !== "gemerkt" || !nB; bw.setAttribute("aria-pressed", S.mitBeworben); bw.textContent = `Beworbene ${S.mitBeworben ? "ausblenden" : "einblenden"} (${nB})`;
   const nF = Object.keys(S.feedback).length, pn = $("#passtNicht");
   pn.hidden = S.view !== "gemerkt" || !nF; pn.textContent = `Passt nicht: deine Gründe (${nF})`;
-  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.tage ? 1 : 0);
+  const n = (f.q ? 1 : 0) + (f.match ? 1 : 0) + (f.tage ? 1 : 0) + (f.ort !== F0.ort || f.km !== F0.km ? 1 : 0);
   $("#filterN").textContent = n || "";
   const stand = new Date(S.data.stand).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-  $("#info").textContent = `${S.list.length} ${S.list.length === 1 ? "Stelle" : "Stellen"} · Stand ${stand} Uhr`;
+  $("#info").textContent = `${S.list.length} ${S.list.length === 1 ? "Stelle" : "Stellen"}${S.view === "gemerkt" || !f.ort ? "" : ` · ${f.ort}${f.km ? ` + ${f.km} km` : ""}`} · Stand ${stand} Uhr`;
   if (top) scrollTo(0, 0);
   const bis = top ? PAGE : Math.max(PAGE, S.shown);
   S.shown = 0; $("#feed").innerHTML = ""; mehr(bis);
@@ -252,6 +266,8 @@ const open = (d) => { $(d).showModal(); $(d).querySelector(".sheet").scrollTop =
 $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 function syncF() {
   $("#q").value = S.f.q; $("#sort").value = S.f.sort; $("#tage").value = S.f.tage; $("#match").value = S.f.match; $("#matchV").textContent = S.f.match ? `ab ${S.f.match}` : "alle";
+  $("#ort").innerHTML = `<option value="">Alle Orte</option>` + (S.data?.orte || []).map(([n]) => `<option>${esc(n)}</option>`).join("");
+  $("#ort").value = S.f.ort; $("#km").value = S.f.km; $("#kmF").hidden = !S.f.ort;
   $("#wieder").hidden = !S.hidden.size;
 }
 function setF(p) { Object.assign(S.f, p); store.set("filter", S.f); syncF(); render(); }
@@ -259,6 +275,8 @@ $("#filterBtn").onclick = () => { syncF(); open("#filter"); };
 $("#q").oninput = (e) => setF({ q: e.target.value });
 $("#q").onkeydown = (e) => { if (e.key === "Enter") $("#filter").close(); };
 $("#sort").onchange = (e) => setF({ sort: e.target.value });
+$("#ort").onchange = (e) => setF({ ort: e.target.value });
+$("#km").onchange = (e) => setF({ km: +e.target.value });
 $("#tage").onchange = (e) => setF({ tage: +e.target.value });
 $("#match").oninput = (e) => setF({ match: +e.target.value });
 $("#reset").onclick = () => setF({ ...F0 });

@@ -1,6 +1,13 @@
 {
   "ort": "Berlin",
-  "umkreis": 30,
+  "umkreis": 50,
+  "orte": [
+    ["Berlin", 52.517, 13.389], ["Bernau", 52.679, 13.587], ["Blankenfelde-Mahlow", 52.337, 13.403], ["Eberswalde", 52.834, 13.819],
+    ["Erkner", 52.424, 13.754], ["Falkensee", 52.560, 13.093], ["Fürstenwalde", 52.360, 14.062], ["Grünheide", 52.424, 13.820],
+    ["Hennigsdorf", 52.637, 13.204], ["Königs Wusterhausen", 52.296, 13.633], ["Ludwigsfelde", 52.302, 13.257], ["Oranienburg", 52.755, 13.237],
+    ["Potsdam", 52.400, 13.059], ["Schönefeld", 52.389, 13.504], ["Strausberg", 52.579, 13.887], ["Teltow", 52.402, 13.270],
+    ["Velten", 52.689, 13.177], ["Wildau", 52.319, 13.634]
+  ],
   "entdecken": {
     "suchbegriffe": [
       "Prozessingenieur",
@@ -178,8 +185,7 @@
         "mtu aero"
       ],
       "exclude": [],
-      "careerUrl": "https://www.mtu.de/de/karriere/",
-      "umkreis": 40
+      "careerUrl": "https://www.mtu.de/de/karriere/"
     },
     {
       "id": "abb",
@@ -257,8 +263,7 @@
         "takeda"
       ],
       "exclude": [],
-      "careerUrl": "https://www.takeda.com/de-de/karriere/",
-      "umkreis": 40
+      "careerUrl": "https://www.takeda.com/de-de/karriere/"
     },
     {
       "id": "sanofi",
@@ -375,8 +380,7 @@
         "b.r.a.h.m.s"
       ],
       "exclude": [],
-      "careerUrl": "https://jobs.thermofisher.com/global/en",
-      "umkreis": 40
+      "careerUrl": "https://jobs.thermofisher.com/global/en"
     }
   ]
 }

@@ -78,7 +78,8 @@ def ausgabe(j: dict, view: str, companies: list[dict], regeln: dict) -> dict:
         "id": f"{j['source']}:{j['sourceId']}", "view": view, "title": j["title"], "company": j["company"],
         "companyId": comp["id"] if comp else None,
         "place": " · ".join(p for p in [j["city"], j.get("district") or ""] if p),
-        "salary": _salary_text(j), "posted": j.get("posted"), "model": _model({**j, "text": text_von(j)}),
+        "geo": [round(j["lat"], 3), round(j["lon"], 3)] if j.get("lat") and j.get("lon") else None,
+        "remote": bool(j.get("remote")), "salary": _salary_text(j), "posted": j.get("posted"), "model": _model({**j, "text": text_von(j)}),
         "source": NAMES[j["source"]], "url": j["url"], "applyUrl": j.get("applyUrl") or "",
         "careerUrl": comp["careerUrl"] if comp else "", "text": auszug(text_von(j)),
         "r": bewertung(j, regeln),
@@ -164,7 +165,7 @@ def main() -> None:
         sys.exit("Keine einzige Stelle erhalten – die bisherige Seite bleibt online.")
 
     jobs.sort(key=lambda j: j["posted"] or "", reverse=True)
-    data = {"stand": datetime.now(timezone.utc).isoformat(timespec="seconds"), "ort": ort, "fehler": fehler,
+    data = {"stand": datetime.now(timezone.utc).isoformat(timespec="seconds"), "ort": ort, "orte": cfg["orte"], "fehler": fehler,
             "konzerne": [{"id": c["id"], "name": c["name"], "url": c["careerUrl"]} for c in firmen],
             "jobs": jobs}
     shutil.copytree(ROOT / "web", OUT, dirs_exist_ok=True)
